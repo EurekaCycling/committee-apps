@@ -37,14 +37,14 @@ type MonthlyBalance = {
     cash: number;
 };
 
-const fiscalMonths = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+const fiscalMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const bankMultipliers = [0.78, 0.8, 0.84, 0.87, 0.9, 0.92, 0.95, 0.98, 0.97, 0.99, 1.01, 1];
 const cashMultipliers = [0.88, 0.72, 0.8, 0.7, 0.78, 0.86, 0.93, 0.79, 0.74, 0.88, 0.94, 1];
 
 const reportData: Record<PeriodKey, ReportData> = {
     ytd: {
         label: 'Current YTD',
-        range: '1 Jul 2025 - 25 Jan 2026',
+        range: '1 Jan 2026 - 25 Jan 2026',
         asAt: 'As at 25 Jan 2026',
         statement: {
             income: [
@@ -114,8 +114,8 @@ const reportData: Record<PeriodKey, ReportData> = {
     },
     'fy-1': {
         label: 'FY 2025',
-        range: '1 Jul 2024 - 30 Jun 2025',
-        asAt: 'As at 30 Jun 2025',
+        range: '1 Jan 2025 - 31 Dec 2025',
+        asAt: 'As at 31 Dec 2025',
         statement: {
             income: [
                 { label: 'General grants', amount: 158900, meta: 'Multi-year funding' },
@@ -183,8 +183,8 @@ const reportData: Record<PeriodKey, ReportData> = {
     },
     'fy-2': {
         label: 'FY 2024',
-        range: '1 Jul 2023 - 30 Jun 2024',
-        asAt: 'As at 30 Jun 2024',
+        range: '1 Jan 2024 - 31 Dec 2024',
+        asAt: 'As at 31 Dec 2024',
         statement: {
             income: [
                 { label: 'General grants', amount: 143200 },
@@ -253,24 +253,17 @@ const reportData: Record<PeriodKey, ReportData> = {
 };
 
 const buildPeriodOptions = (): { key: PeriodKey; label: string }[] => {
-    const today = new Date();
-    const currentFyEnd = today.getMonth() >= 6 ? today.getFullYear() + 1 : today.getFullYear();
+    const currentFy = new Date().getFullYear();
     return [
         { key: 'ytd', label: 'Current YTD' },
-        { key: 'fy-1', label: `FY ${currentFyEnd - 1}` },
-        { key: 'fy-2', label: `FY ${currentFyEnd - 2}` },
+        { key: 'fy-1', label: `FY ${currentFy - 1}` },
+        { key: 'fy-2', label: `FY ${currentFy - 2}` },
     ];
 };
 
-const getCurrentFyEnd = () => {
-    const today = new Date();
-    return today.getMonth() >= 6 ? today.getFullYear() + 1 : today.getFullYear();
-};
+const getCurrentFy = () => new Date().getFullYear();
 
-const getCurrentFyMonthIndex = () => {
-    const month = new Date().getMonth();
-    return month >= 6 ? month - 6 : month + 6;
-};
+const getCurrentFyMonthIndex = () => new Date().getMonth();
 
 const findAssetAmount = (assets: LineItem[], label: string) =>
     assets.find((item) => item.label === label)?.amount ?? 0;
@@ -327,7 +320,7 @@ export function FinancialReports() {
         []
     );
     const isMock = import.meta.env.VITE_NO_AUTH === 'true';
-    const currentFyEnd = useMemo(() => getCurrentFyEnd(), []);
+    const currentFy = useMemo(() => getCurrentFy(), []);
     const currentFyMonthIndex = useMemo(() => getCurrentFyMonthIndex(), []);
 
     useEffect(() => {
@@ -375,7 +368,7 @@ export function FinancialReports() {
     }, [activeReport, period, currentFyMonthIndex]);
     const bankMax = Math.max(1, ...balanceSeries.map((item) => item.bank));
     const cashMax = Math.max(1, ...balanceSeries.map((item) => item.cash));
-    const chartTitle = period === 'ytd' ? `FY ${currentFyEnd} bank & cash balances` : `${activeReport.label} bank & cash balances`;
+    const chartTitle = period === 'ytd' ? `FY ${currentFy} bank & cash balances` : `${activeReport.label} bank & cash balances`;
 
     return (
         <div className="page-container reports-page">

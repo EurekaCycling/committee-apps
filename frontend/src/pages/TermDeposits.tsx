@@ -4,17 +4,16 @@ import type { TermDepositYear } from '../api';
 import { usePageTitle } from '../hooks/usePageTitle';
 import './TermDeposits.css';
 
-function getCurrentFYEnd() {
-    const now = new Date();
-    return now.getMonth() >= 6 ? now.getFullYear() + 1 : now.getFullYear();
+function getCurrentFY() {
+    return new Date().getFullYear();
 }
 
 function fyLabel(fy: number) {
-    return `FY ${fy - 1}/${fy}`;
+    return `FY ${fy}`;
 }
 
 function buildDefaultYears(existing: TermDepositYear[]): TermDepositYear[] {
-    const currentFY = getCurrentFYEnd();
+    const currentFY = getCurrentFY();
     const fys = [currentFY, currentFY - 1, currentFY - 2];
     return fys.map(fy => {
         const found = existing.find(e => e.fy === fy);

@@ -80,11 +80,11 @@ func FinancialReportGet(_ context.Context, request events.APIGatewayProxyRequest
 
 	incomeItems, expenseItems, totalIncome, totalExpense := buildStatement(spec.Start, spec.End, ledgersByType)
 
-	fyEnd := currentFinancialYearEnd(spec.End)
+	fy := currentFinancialYear(spec.End)
 	tdYears, _ := loadTermDepositYears(deps)
 	var tdMatch *TermDepositYear
 	for i, td := range tdYears {
-		if td.FY == fyEnd {
+		if td.FY == fy {
 			tdMatch = &tdYears[i]
 			break
 		}
@@ -140,11 +140,11 @@ func FinancialReportGet(_ context.Context, request events.APIGatewayProxyRequest
 }
 
 func resolvePeriod(key string, now time.Time) (periodSpec, error) {
-	currentFYEnd := currentFinancialYearEnd(now)
+	currentFY := currentFinancialYear(now)
 
 	switch key {
 	case "ytd":
-		start := time.Date(currentFYEnd-1, time.July, 1, 0, 0, 0, 0, time.UTC)
+		start := time.Date(currentFY, time.January, 1, 0, 0, 0, 0, time.UTC)
 		end := now
 		return periodSpec{Key: key, Label: "Current YTD", Start: start, End: end}, nil
 	case "fy-1", "fy-2":
@@ -152,19 +152,16 @@ func resolvePeriod(key string, now time.Time) (periodSpec, error) {
 		if key == "fy-2" {
 			offset = 2
 		}
-		endYear := currentFYEnd - offset
-		start := time.Date(endYear-1, time.July, 1, 0, 0, 0, 0, time.UTC)
-		end := time.Date(endYear, time.June, 30, 23, 59, 59, 0, time.UTC)
+		endYear := currentFY - offset
+		start := time.Date(endYear, time.January, 1, 0, 0, 0, 0, time.UTC)
+		end := time.Date(endYear, time.December, 31, 23, 59, 59, 0, time.UTC)
 		return periodSpec{Key: key, Label: fmt.Sprintf("FY %d", endYear), Start: start, End: end}, nil
 	default:
 		return periodSpec{}, fmt.Errorf("Invalid period")
 	}
 }
 
-func currentFinancialYearEnd(now time.Time) int {
-	if now.Month() >= time.July {
-		return now.Year() + 1
-	}
+func currentFinancialYear(now time.Time) int {
 	return now.Year()
 }
 
@@ -177,7 +174,7 @@ func buildMonthlyBalances(spec periodSpec, ledgersByType map[string][]MonthlyLed
 	cashLedgers := normalized["CASH"]
 
 	months := make([]MonthlyBalance, 0, 12)
-	fyStart := time.Date(spec.Start.Year(), time.July, 1, 0, 0, 0, 0, time.UTC)
+	fyStart := time.Date(spec.Start.Year(), time.January, 1, 0, 0, 0, 0, time.UTC)
 
 	for i := 0; i < 12; i++ {
 		monthStart := fyStart.AddDate(0, i, 0)
