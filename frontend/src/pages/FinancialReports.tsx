@@ -448,7 +448,10 @@ export function FinancialReports() {
                                                 title={`Bank ${item.month}: ${formatter.format(item.bank)}`}
                                             />
                                         </div>
-                                        <span className="chart-label">{item.month}</span>
+                                        <span className="chart-label">
+                                            <span className="chart-label-full">{item.month}</span>
+                                            <span className="chart-label-short" aria-hidden="true">{item.month.charAt(0)}</span>
+                                        </span>
                                     </div>
                                 ))}
                             </div>
@@ -468,7 +471,10 @@ export function FinancialReports() {
                                                 title={`Cash ${item.month}: ${formatter.format(item.cash)}`}
                                             />
                                         </div>
-                                        <span className="chart-label">{item.month}</span>
+                                        <span className="chart-label">
+                                            <span className="chart-label-full">{item.month}</span>
+                                            <span className="chart-label-short" aria-hidden="true">{item.month.charAt(0)}</span>
+                                        </span>
                                     </div>
                                 ))}
                             </div>

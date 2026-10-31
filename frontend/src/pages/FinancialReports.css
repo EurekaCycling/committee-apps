@@ -300,6 +300,10 @@
     color: #5b6f68;
 }
 
+.chart-label-short {
+    display: none;
+}
+
 .report-panel {
     background: rgba(255, 255, 255, 0.92);
     border-radius: 20px;
@@ -557,17 +561,19 @@
     }
 
     .reports-controls {
-        padding: 1.1rem 1.25rem;
-        margin-bottom: 1.25rem;
+        display: none;
     }
 
-    .period-pill {
-        background: #ffffff;
-        border-color: rgba(15, 47, 43, 0.25);
+    .chart-label {
+        letter-spacing: 0;
     }
 
-    .period-pill.active {
-        box-shadow: none;
+    .chart-label-full {
+        display: none;
+    }
+
+    .chart-label-short {
+        display: inline;
     }
 
     .reports-chart {
