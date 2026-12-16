@@ -77,7 +77,7 @@ jobs:
           TEST_API_CERTIFICATE_ARN: ${{ secrets.TEST_API_CERTIFICATE_ARN }}
           TEST_FRONTEND_CERTIFICATE_ARN: ${{ secrets.TEST_FRONTEND_CERTIFICATE_ARN }}
         run: |
-          npx cdk deploy CommitteeAppsBackendProd --require-approval never
+          npx cdk deploy CommitteeAppsBackendProd CommitteeAppsMailProd --require-approval never
 
       - name: Get Stack Outputs
         id: get-outputs

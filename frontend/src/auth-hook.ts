@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuthenticator } from '@aws-amplify/ui-react';
 import { fetchUserAttributes } from 'aws-amplify/auth';
 
-export type Role = 'none' | 'member' | 'committee' | 'treasurer';
+export type Role = 'none' | 'member' | 'committee' | 'treasurer' | 'admin';
 
 export const useAuth = () => {
     const [role, setRole] = useState<Role>('none');

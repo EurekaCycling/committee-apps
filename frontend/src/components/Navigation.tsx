@@ -11,7 +11,7 @@ export function Navigation() {
     const isActive = (path: string) => location.pathname === path ? 'active' : '';
 
     const isTreasurer = role === 'treasurer';
-    const isCommitteeOrTreasurer = role === 'committee' || role === 'treasurer';
+    const isCommitteeOrTreasurer = role === 'committee' || role === 'treasurer' || role === 'admin';
 
     const closeMenu = () => setIsMenuOpen(false);
 

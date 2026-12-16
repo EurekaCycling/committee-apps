@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import * as cdk from 'aws-cdk-lib/core';
 import { CommitteeAppsStack } from '../lib/committee-apps-stack';
+import { CommitteeMailStack } from '../lib/committee-mail-stack';
 
 const requireEnv = (key: string): string => {
   const value = process.env[key];
@@ -11,7 +12,9 @@ const requireEnv = (key: string): string => {
 };
 
 const app = new cdk.App();
-new CommitteeAppsStack(app, 'CommitteeAppsBackendProd', {
+const prodFrontendDomainName = 'committee2.eurekacycling.org.au';
+
+const prod = new CommitteeAppsStack(app, 'CommitteeAppsBackendProd', {
   /* If you don't specify 'env', this stack will be environment-agnostic.
    * Account/Region-dependent features and context lookups will not work,
    * but a single synthesized template can be deployed anywhere. */
@@ -26,7 +29,7 @@ new CommitteeAppsStack(app, 'CommitteeAppsBackendProd', {
 
   /* For more information, see https://docs.aws.amazon.com/cdk/latest/guide/environments.html */
   apiDomainName: 'api.committee.eurekacycling.org.au',
-  frontendDomainName: 'committee2.eurekacycling.org.au',
+  frontendDomainName: prodFrontendDomainName,
   apiStageName: 'Prod',
   corsOrigins: [
     'https://committee.eurekacycling.org.au',
@@ -35,6 +38,14 @@ new CommitteeAppsStack(app, 'CommitteeAppsBackendProd', {
   apiCertificateArn: requireEnv('ACM_CERTIFICATE_ARN'),
   frontendCertificateArn: requireEnv('FRONTEND_CERTIFICATE_ARN'),
   buildNumber: 'dev',
+});
+
+// Role mailboxes. Only one per account/region: SES has one active receipt
+// rule set.
+new CommitteeMailStack(app, 'CommitteeAppsMailProd', {
+  domain: 'eurekacycling.org.au',
+  dataBucket: prod.dataBucket,
+  appUrl: `https://${prodFrontendDomainName}`,
 });
 
 new CommitteeAppsStack(app, 'CommitteeAppsBackendTest', {

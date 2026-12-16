@@ -1,3 +1,6 @@
 .idea
 /frontend/cypress/screenshots/*.png
 /frontend/cypress/screenshots/documents.cy.ts/*.png
+
+# Role mailbox config holds personal emails; the live copy is in the data bucket.
+infra/mail/mailboxes.json

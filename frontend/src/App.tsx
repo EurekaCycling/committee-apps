@@ -34,12 +34,12 @@ function Home() {
       }
     }
 
-    if (user && (role === 'committee' || role === 'treasurer')) {
+    if (user && (role === 'committee' || role === 'treasurer' || role === 'admin')) {
       fetchData();
     }
   }, [user, role]);
 
-  const hasAccess = role === 'committee' || role === 'treasurer';
+  const hasAccess = role === 'committee' || role === 'treasurer' || role === 'admin';
 
   if (isLoading) {
     return (
@@ -77,17 +77,17 @@ function MainLayout() {
 
         {/* Committee & Treasurer access */}
         <Route path="/reports" element={
-          <ProtectedRoute allowedRoles={['committee', 'treasurer']}>
+          <ProtectedRoute allowedRoles={['committee', 'treasurer', 'admin']}>
             <FinancialReports />
           </ProtectedRoute>
         } />
         <Route path="/reimbursements" element={
-          <ProtectedRoute allowedRoles={['committee', 'treasurer']}>
+          <ProtectedRoute allowedRoles={['committee', 'treasurer', 'admin']}>
             <Reimbursements />
           </ProtectedRoute>
         } />
         <Route path="/documents" element={
-          <ProtectedRoute allowedRoles={['committee', 'treasurer']}>
+          <ProtectedRoute allowedRoles={['committee', 'treasurer', 'admin']}>
             <Documents />
           </ProtectedRoute>
         } />

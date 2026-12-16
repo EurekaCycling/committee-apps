@@ -18,8 +18,13 @@ Repository layout
 Key entrypoints
 - `backend/cmd/api/main.go`: Lambda router wiring.
 - `backend/internal/endpoints/`: API handlers.
+- `backend/cmd/mailin/main.go`: mail-in Lambda (SES inbound, sent-mail S3
+  events, SES bounce SNS events); logic in `backend/internal/mail/`.
 - `frontend/src/App.tsx`: app routes and auth wrapper.
 - `cdk/bin/`: CDK app entrypoint.
+- `cdk/lib/committee-apps-stack.ts`: app stack (API, Cognito, buckets,
+  frontend); `cdk/lib/committee-mail-stack.ts`: role mailbox stack (SES,
+  mail-in Lambda), deployed as `CommitteeAppsMailProd`.
 
 Build / lint / test commands
 
@@ -29,6 +34,8 @@ Root (SAM)
 
 Runtime configuration (reference only)
 - Backend expects `DOCUMENTS_BUCKET_NAME`, `DATA_BUCKET_NAME`.
+- Mail-in Lambda expects `MAIL_BUCKET_NAME`, `DATA_BUCKET_NAME`, `MAIL_DOMAIN`,
+  `MAIL_FORWARD_FROM`, `MAIL_CONFIGURATION_SET`, `APP_URL`.
 - Frontend uses `VITE_NO_AUTH=true` to bypass auth for local mocking.
 
 Backend (Go)
@@ -39,6 +46,19 @@ Backend (Go)
 - Format edited files: `gofmt -w path/to/file.go`
 - Notes: no dedicated lint command configured for Go
 - Storage: handlers read/write via `deps.Data` and `deps.Storage` (S3-backed).
+- Authorisation: every route in `cmd/api/main.go` lists its roles
+  (`endpoints.CommitteeRoles`, `TreasurerRoles`, `AdminRoles`); routes with no
+  roles are denied. Add roles when adding a route.
+- Mailbox admin CLI (until the admin UI exists):
+  `go run ./tools/mailadmin -h` (config-get, config-put, smtp-setup,
+  smtp-rotate, smtp-remove). See `EMAIL_FEATURES.md`.
+- Role mailboxes: local, git-ignored `infra/mail/mailboxes.json` (personal
+  emails; the live copy is in the data bucket, see `mailadmin config-get`). Apply with
+  `go run ./tools/mailadmin config-put ../infra/mail/mailboxes.json`.
+- Dependencies are vendored: after changing `go.mod` run `go mod tidy` and
+  `go mod vendor`.
+- CI runs `go test ./...` with `CI` set; some integration tests fail locally
+  without it.
 
 Frontend (Vite + React)
 - From `frontend/`

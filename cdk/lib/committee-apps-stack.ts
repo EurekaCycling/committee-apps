@@ -23,6 +23,8 @@ export interface CommitteeAppsStackProps extends cdk.StackProps {
 }
 
 export class CommitteeAppsStack extends cdk.Stack {
+  public readonly dataBucket: s3.IBucket;
+
   constructor(scope: Construct, id: string, props: CommitteeAppsStackProps) {
     super(scope, id, props);
 
@@ -73,6 +75,7 @@ export class CommitteeAppsStack extends cdk.Stack {
       enforceSSL: true,
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
     });
+    this.dataBucket = dataBucket;
 
     // --- Backend (Lambda) ---
     // Bundling Go code from ../backend
@@ -289,6 +292,7 @@ export class CommitteeAppsStack extends cdk.Stack {
       authorizer,
       authorizationType: apigateway.AuthorizationType.COGNITO,
     });
+
     // --- Frontend (S3 + CloudFront) ---
     const frontendBucket = new s3.Bucket(this, 'FrontendBucket', {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
