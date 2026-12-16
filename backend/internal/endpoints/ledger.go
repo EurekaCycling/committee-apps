@@ -470,7 +470,13 @@ func handleLedgerImport(request events.APIGatewayProxyRequest, deps Dependencies
 			currentBalance = &inferred
 		} else {
 			dirPath := ledgerPrefix + ledgerType
-			baseBalance, found, err := findLatestLedgerClosingBalance(dirPath, deps)
+			firstMonth := rows[0].Date.Format("2006-01")
+			for _, row := range rows {
+				if month := row.Date.Format("2006-01"); month < firstMonth {
+					firstMonth = month
+				}
+			}
+			baseBalance, found, err := findLedgerClosingBalanceBefore(dirPath, firstMonth, deps)
 			if err != nil {
 				return errorResponse(err, deps.Headers), nil
 			}
@@ -544,7 +550,10 @@ func parseLedgerImportPayload(request events.APIGatewayProxyRequest) (string, *f
 	return ledgerType, varCurrentBalance, csvData, nil
 }
 
-func findLatestLedgerClosingBalance(dirPath string, deps Dependencies) (float64, bool, error) {
+// findLedgerClosingBalanceBefore returns the closing balance of the latest ledger
+// month strictly before beforeMonth, so re-importing an existing month does not
+// apply its transactions on top of its own closing balance.
+func findLedgerClosingBalanceBefore(dirPath string, beforeMonth string, deps Dependencies) (float64, bool, error) {
 	items, err := deps.Data.List(dirPath)
 	if err != nil {
 		return 0, false, err
@@ -559,7 +568,7 @@ func findLatestLedgerClosingBalance(dirPath string, deps Dependencies) (float64,
 		}
 		month := strings.TrimSuffix(item.Name, ".json")
 		parsed, ok := parseLedgerMonth(month)
-		if !ok {
+		if !ok || month >= beforeMonth {
 			continue
 		}
 		if !found || parsed.After(latestTime) {

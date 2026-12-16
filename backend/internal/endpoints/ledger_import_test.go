@@ -181,3 +181,51 @@ func TestLedgerImportUpdatesExistingMatches(t *testing.T) {
 		}
 	}
 }
+
+func TestLedgerImportReimportUsesPriorMonthClosing(t *testing.T) {
+	store := newMemoryStorage()
+
+	ledgers := []MonthlyLedger{
+		{Month: "2026-07", Type: "BANK", OpeningBalance: 1000, ClosingBalance: 900, Transactions: []Transaction{
+			{ID: "tx-jul", Date: "2026-07-17", Description: "Power bill", Amount: -100, RunningBalance: 900},
+		}},
+		{Month: "2026-08", Type: "BANK", OpeningBalance: 900, ClosingBalance: 850, Transactions: []Transaction{
+			{ID: "tx-aug", Date: "2026-08-22", Description: "Mower blades", Amount: -50, RunningBalance: 850},
+		}},
+	}
+	for _, ledger := range ledgers {
+		content, err := json.Marshal(ledger)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := store.Save(fmt.Sprintf("ledger/BANK/%s.json", ledger.Month), content); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	request := events.APIGatewayProxyRequest{
+		Body:                  "22/08/2026,-50,Mower blades",
+		QueryStringParameters: map[string]string{"type": "BANK"},
+	}
+	deps := Dependencies{Data: store, Headers: DefaultHeaders()}
+
+	response, err := LedgerImport(context.Background(), request, deps)
+	if err != nil {
+		t.Fatalf("expected no error, got %v", err)
+	}
+	if response.StatusCode != 200 {
+		t.Fatalf("expected status 200, got %d: %s", response.StatusCode, response.Body)
+	}
+
+	content, err := store.Get("ledger/BANK/2026-08.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var updated MonthlyLedger
+	if err := json.Unmarshal(content, &updated); err != nil {
+		t.Fatal(err)
+	}
+	if updated.OpeningBalance != 900 || updated.ClosingBalance != 850 {
+		t.Fatalf("expected opening 900 and closing 850, got %.2f and %.2f", updated.OpeningBalance, updated.ClosingBalance)
+	}
+}
